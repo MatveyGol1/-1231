@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Калькулятор личной инфляции</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <div class="brand">
+        <div class="brand__title">Калькулятор личной инфляции</div>
+        <div class="brand__subtitle">Оценка инфляции по вашей структуре расходов</div>
+      </div>
+      <nav class="nav" aria-label="Навигация">
+        <button class="tab is-active" data-tab="calc" type="button">Калькулятор</button>
+        <button class="tab" data-tab="about" type="button">О проекте</button>
+        <button class="tab" data-tab="help" type="button">Справка</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="tab-calc" class="panel is-active" role="region" aria-label="Калькулятор">
+      <div class="grid">
+        <section class="card">
+          <h2 class="h2">1) Введите расходы</h2>
+          <p class="muted">
+            Введите ежемесячные расходы по категориям (в рублях) или доли (в процентах).
+            Если вы вводите рубли, веса будут рассчитаны автоматически.
+          </p>
+
+          <div class="row row--gap">
+            <label class="field">
+              <span class="field__label">Режим ввода</span>
+              <select id="inputMode" class="field__control">
+                <option value="rub">Суммы (₽)</option>
+                <option value="pct">Доли (%)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="field__label">Период сравнения</span>
+              <select id="periodMode" class="field__control">
+                <option value="mom">Месяц к месяцу</option>
+                <option value="yoy">Год к году</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span class="field__label">Базовый период</span>
+              <input id="basePeriod" class="field__control" type="month" value="2025-12" />
+            </label>
+
+            <label class="field">
+              <span class="field__label">Текущий период</span>
+              <input id="currentPeriod" class="field__control" type="month" value="2026-01" />
+            </label>
+          </div>
+
+          <div class="tableWrap" role="region" aria-label="Таблица расходов">
+            <table class="table" id="expenseTable">
+              <thead>
+                <tr>
+                  <th>Категория</th>
+                  <th class="num">Расход</th>
+                  <th class="num">Вес</th>
+                  <th class="num">Инфляция</th>
+                  <th class="num">Вклад</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="expenseTbody"></tbody>
+            </table>
+          </div>
+
+          <div class="row row--gap row--end">
+            <button id="addRow" class="btn btn--secondary" type="button">+ Добавить категорию</button>
+            <button id="resetDemo" class="btn btn--secondary" type="button">Сбросить на пример</button>
+            <button id="calcBtn" class="btn" type="button">Рассчитать</button>
+          </div>
+
+          <details class="details">
+            <summary>Откуда берутся проценты инфляции по категориям?</summary>
+            <p class="muted">
+              В этом демонстрационном варианте используются встроенные примерные значения.
+              Их можно заменить на реальные данные (например, из официальной статистики) — файл <code>app.js</code>.
+            </p>
+          </details>
+        </section>
+
+        <section class="card">
+          <h2 class="h2">2) Результат</h2>
+
+          <div class="kpis">
+            <div class="kpi">
+              <div class="kpi__label">Личная инфляция</div>
+              <div class="kpi__value" id="kpiInflation">—</div>
+              <div class="kpi__hint" id="kpiHint">Введите данные и нажмите «Рассчитать».</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi__label">Сумма весов</div>
+              <div class="kpi__value" id="kpiWeights">—</div>
+              <div class="kpi__hint">Должна быть 100% (после нормализации).</div>
+            </div>
+          </div>
+
+          <h3 class="h3">Вклады категорий</h3>
+          <canvas id="chart" width="900" height="420" class="chart" aria-label="Диаграмма вкладов" role="img"></canvas>
+
+          <div class="note" id="warnings" hidden></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-about" class="panel" role="region" aria-label="О проекте">
+      <div class="card">
+        <h2 class="h2">О проекте</h2>
+        <p>
+          «Личная инфляция» — это рост стоимости набора товаров и услуг, который соответствует вашей структуре расходов.
+          Официальные показатели инфляции усредняют потребление, а этот калькулятор позволяет оценить влияние роста цен
+          именно на ваш бюджет.
+        </p>
+        <p class="muted">
+          Модель расчёта: $\pi_{\text{личн}} = \sum w_i \cdot \pi_i$, где $w_i$ — доля категории в расходах,
+          а $\pi_i$ — инфляция по категории.
+        </p>
+      </div>
+    </section>
+
+    <section id="tab-help" class="panel" role="region" aria-label="Справка">
+      <div class="card">
+        <h2 class="h2">Как пользоваться</h2>
+        <ol>
+          <li>Выберите режим ввода: суммы (₽) или доли (%).</li>
+          <li>Укажите базовый и текущий периоды (месяц).</li>
+          <li>Заполните расходы по категориям.</li>
+          <li>Нажмите «Рассчитать» — получите личную инфляцию и вклады категорий.</li>
+        </ol>
+
+        <h3 class="h3">Частые ошибки</h3>
+        <ul>
+          <li>Пустые поля или отрицательные значения.</li>
+          <li>В режиме «%» сумма долей не равна 100% (калькулятор нормализует, но покажет предупреждение).</li>
+          <li>Нулевой общий расход (в режиме «₽» невозможно посчитать веса).</li>
+        </ul>
+
+        <p class="muted">
+          Этот сайт автономный: без внешних библиотек и без загрузки данных из интернета.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="muted">© 2026 — учебный проект</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
